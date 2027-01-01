@@ -1,0 +1,32 @@
+/* Any wider, and the dropdowns of a team game with a landing choice need a third
+   line at 1280 wide. */
+.form-control-personality.lobby-ai-selector-ai {
+  width: 98px;
+  margin-right: 3px;
+}
+
+/* --rest is the room that the rest of the row takes with a long AI name. */
+.slot-player:has(.lobby-ai-selector-ai) {
+  --rest: 427px;
+}
+
+.slot-player:has(.lobby-ai-selector-ai):has(
+    .form-control-landing:not([style*="display: none"])
+  ) {
+  --rest: 570px;
+}
+
+/* The commander's picture gives the AI dropdown its room, down to 56px. In a row
+   too narrow for that the picture stays whole, and the dropdowns go on a second
+   line, as they do in the stock lobby. */
+.slot-player:has(.lobby-ai-selector-ai) .slot-player-commander {
+  width: min(
+    150px,
+    max(100% - var(--rest), (var(--rest) + 56px - 100%) * 1000)
+  );
+}
+
+.slot-player:has(.lobby-ai-selector-ai) .profile-commander {
+  max-width: 100%;
+  object-fit: cover;
+}

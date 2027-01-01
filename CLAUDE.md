@@ -6,6 +6,9 @@ Lobby AI Selector is a client mod for Planetary Annihilation: TITANS. In the `ne
 lobby, the host picks an AI for each AI slot, then a personality or difficulty from that
 AI's own list. There is no build step, only lint and tests.
 
+`docs/design.md` explains how a slot's AI is worked out, and why the mod has its own
+dropdown binding. Read it before you change either.
+
 The base game install (a `media` folder under Steam's `.../Planetary Annihilation
 Titans/`) is not part of this repo. If it is set up as an additional workspace root, its
 own `CLAUDE.md` identifies it. Treat it as read-only reference. Never edit anything there.

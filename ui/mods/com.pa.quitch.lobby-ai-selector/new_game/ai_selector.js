@@ -1,0 +1,78 @@
+(function () {
+  const core = window.lobbyAiSelectorCore;
+
+  const aiOf = (slot) =>
+    core.aiOf(slot.aiPersonality(), model.aiPersonalities());
+
+  const aiPicker = (slot) => ({
+    choices: () =>
+      core.listAis(model.aiPersonalities()).map((ai) => ({
+        value: ai,
+        text: loc("!LOC:" + core.aiName(ai)),
+      })),
+    value: () => aiOf(slot),
+    pick: (ai) =>
+      slot.aiPersonality(core.defaultPersonality(ai, model.aiPersonalities())),
+  });
+
+  const personalityPicker = (slot) => ({
+    choices: () => {
+      const ai = aiOf(slot);
+      return core.personalitiesOf(ai, model.aiPersonalities()).map((name) => ({
+        value: name,
+        text: core.personalityLabel(
+          ai,
+          model.getAIPersonalityDescription(name)
+        ),
+      }));
+    },
+    value: () => slot.aiPersonality(),
+    pick: (name) => slot.aiPersonality(name),
+  });
+
+  // The stock options and selectPicker bindings write to the observable while
+  // they fill the list, which would send the server a personality that nobody
+  // picked each time the list changes. This one writes only on a pick.
+  ko.bindingHandlers.lobbyAiSelect = {
+    init: (element, valueAccessor) => {
+      $(element)
+        .addClass("selectpicker")
+        .selectpicker()
+        .on("change", () => valueAccessor().pick(element.value));
+    },
+    update: (element, valueAccessor) => {
+      const { choices, value } = valueAccessor();
+      element.replaceChildren(
+        ...choices().map((choice) => new Option(choice.text, choice.value))
+      );
+      element.value = value();
+      $(element).selectpicker("refresh");
+    },
+  };
+
+  const personality = $(".form-control-personality:not(.disabled)").has(
+    "select[data-bind*='slot.aiPersonality']"
+  );
+  if (!personality.length) {
+    console.warn(
+      "Lobby AI Selector: the lobby has no personality dropdown to change"
+    );
+  }
+
+  personality.each((index, element) => {
+    const ai = $(element).clone().addClass("lobby-ai-selector-ai");
+    $(element)
+      .find("select")
+      .attr(
+        "data-bind",
+        "lobbyAiSelect: lobbyAiSelector.personalityPicker(slot)"
+      );
+    ai.find("select")
+      .attr("data-bind", "lobbyAiSelect: lobbyAiSelector.aiPicker(slot)")
+      .attr("data-width", "100%");
+    // Both float right, so the later one sits to the left.
+    ai.insertAfter(element);
+  });
+
+  window.lobbyAiSelector = { aiPicker, personalityPicker };
+})();

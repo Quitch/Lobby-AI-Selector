@@ -1,0 +1,131 @@
+"use strict";
+
+const { describe, it } = require("node:test");
+const assert = require("node:assert/strict");
+const core = require("../ui/mods/com.pa.quitch.lobby-ai-selector/new_game/ai_core.js");
+
+// In the order the lobby holds them: the game's own list, then what mods add.
+const personalities = {
+  Idle: {},
+  Easy: {},
+  Normal: { personality_tags: ["Default"] },
+  Random: {},
+  qBronze: {
+    ai_path: "/pa/ai_queller/q_bronze",
+    personality_tags: ["queller"],
+  },
+  qUber: { ai_path: "/pa/ai_queller/q_uber", personality_tags: ["queller"] },
+  qRandom: {},
+  qUberRandom: {},
+  aipTank: { personality_tags: ["Default", "PenchantAI"] },
+  aipRandom: { personality_tags: ["PenchantAI"] },
+  Harrow: { ai_path: "/pa/ai_harrow", personality_tags: ["Harrow"] },
+};
+
+describe("aiOf", () => {
+  const cases = {
+    Normal: "titans",
+    Idle: "titans",
+    Random: "random",
+    qBronze: "queller",
+    qRandom: "queller",
+    qUberRandom: "queller",
+    aipTank: "penchant",
+    aipRandom: "penchant",
+    Harrow: "harrow",
+  };
+  for (const [name, ai] of Object.entries(cases)) {
+    it(`puts ${name} with ${ai}`, () => {
+      assert.equal(core.aiOf(name, personalities), ai);
+    });
+  }
+
+  it("gives nothing for a personality that is not in the list", () => {
+    assert.equal(core.aiOf("qGold", personalities), undefined);
+    assert.equal(core.aiOf(undefined, personalities), undefined);
+    assert.equal(core.aiOf("toString", personalities), undefined);
+  });
+
+  it("names an AI it does not know after its folder", () => {
+    const aiOf = (path) => core.aiOf("x", { x: { ai_path: path } });
+    assert.equal(aiOf("/pa/ai_steel_rain/hard/"), "steel_rain");
+    assert.equal(aiOf("/pa/rival"), "rival");
+  });
+
+  it("puts a personality that names the game's own folder with TITANS", () => {
+    for (const path of ["/pa/ai", "/pa/ai/", ""]) {
+      assert.equal(core.aiOf("x", { x: { ai_path: path } }), "titans");
+    }
+  });
+});
+
+describe("aiName", () => {
+  it("writes the name as players know it", () => {
+    assert.deepEqual(
+      ["titans", "queller", "penchant", "harrow", "random", "steel_rain"].map(
+        core.aiName
+      ),
+      ["TITANS", "Queller", "Penchant", "Harrow", "Random", "Steel Rain"]
+    );
+  });
+});
+
+describe("listAis", () => {
+  it("puts TITANS first, Random last, and the rest in order of name", () => {
+    assert.deepEqual(core.listAis(personalities), [
+      "titans",
+      "harrow",
+      "penchant",
+      "queller",
+      "random",
+    ]);
+  });
+
+  it("leaves out an AI that has no personality", () => {
+    assert.deepEqual(core.listAis({ qUber: personalities.qUber }), ["queller"]);
+  });
+});
+
+describe("personalitiesOf", () => {
+  it("lists one AI's personalities in the lobby's order", () => {
+    const of = (ai) => core.personalitiesOf(ai, personalities);
+    assert.deepEqual(of("titans"), ["Idle", "Easy", "Normal"]);
+    assert.deepEqual(of("queller"), [
+      "qBronze",
+      "qUber",
+      "qRandom",
+      "qUberRandom",
+    ]);
+    assert.deepEqual(of("random"), ["Random"]);
+    assert.deepEqual(of(undefined), []);
+  });
+});
+
+describe("defaultPersonality", () => {
+  it("is Normal for TITANS and the first in the list for the others", () => {
+    const first = (ai) => core.defaultPersonality(ai, personalities);
+    assert.equal(first("titans"), "Normal");
+    assert.equal(first("queller"), "qBronze");
+    assert.equal(first("random"), "Random");
+  });
+});
+
+describe("personalityLabel", () => {
+  const cases = [
+    ["queller", "Q-Uber Rush", "Uber Rush"],
+    ["queller", "Anfibio Q", "Anfibio"],
+    ["queller", "Q-oro", "Oro"],
+    ["queller", "Взвод Q-Uber", "Взвод Q-Uber"],
+    ["penchant", "AIP Fast Tech", "Fast Tech"],
+    ["penchant", "AIP-Panzer", "Panzer"],
+    ["penchant", "Anfibio AIP", "Anfibio"],
+    ["titans", "Normal+", "Normal+"],
+    ["harrow", "Harrow", "Harrow"],
+    ["steel_rain", "Q-Uber", "Q-Uber"],
+  ];
+  for (const [ai, translated, label] of cases) {
+    it(`shows ${ai}'s "${translated}" as "${label}"`, () => {
+      assert.equal(core.personalityLabel(ai, translated), label);
+    });
+  }
+});
