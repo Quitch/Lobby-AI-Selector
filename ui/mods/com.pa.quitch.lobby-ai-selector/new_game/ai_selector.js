@@ -22,7 +22,7 @@
         value: name,
         text: core.personalityLabel(
           ai,
-          model.getAIPersonalityDescription(name)
+          model.getAIPersonalityDescription(name) || name
         ),
       }));
     },
@@ -42,10 +42,18 @@
     },
     update: (element, valueAccessor) => {
       const { choices, value } = valueAccessor();
+      const offered = choices();
+      const current = value();
+      const known = offered.some((choice) => choice.value === current);
+      // A host can take over a slot whose AI comes from a mod that they lack.
+      // With nothing selected, the picker would show its first entry instead.
+      if (!known) {
+        offered.unshift({ value: "", text: current ?? "-" });
+      }
       element.replaceChildren(
-        ...choices().map((choice) => new Option(choice.text, choice.value))
+        ...offered.map((choice) => new Option(choice.text, choice.value))
       );
-      element.value = value();
+      element.value = known ? current : "";
       $(element).selectpicker("refresh");
     },
   };

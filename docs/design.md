@@ -45,6 +45,10 @@ to the observable while the list changes, and here the list changes on each pick
 Each such write would send the server a personality that nobody picked. `lobbyAiSelect`
 fills the list, sets the value, and writes only on the `change` event of a pick.
 
+After a change of host, a slot can hold a personality that the new host does not have,
+from a client mod of the old host. The dropdowns then show `-` and the personality's key,
+and change nothing until the host picks.
+
 `loadSceneMods` runs before the lobby calls `ko.applyBindings`, so `ai_selector.js` changes
 the slot's template in place. It changes only the host's dropdown. Other players see the
 stock one, which cannot be changed and holds a single value.
