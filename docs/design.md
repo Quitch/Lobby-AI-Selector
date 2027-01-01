@@ -7,8 +7,9 @@ the AI is worked out from it (`aiOf` in `ai_core.js`). To pick an AI is to write
 AI's personalities. So the server messages, a swap of two slots, a change of host, and the
 random pick at the start all keep their stock code, and the two dropdowns cannot disagree.
 
-The mod replaces nothing on `model`. Other mods wrap `model.assignRandomAI` and read
-`model.aiPersonalityNames`, and both must go on holding the whole list.
+The mod leaves `model.assignRandomAI` and `model.aiPersonalityNames` alone. Other mods wrap the
+first and read the second, and both must go on covering every AI. The mod wraps only
+`model.startGame` and `model.addAI`, for the reasons under "What is remembered".
 
 ## Which AI a personality belongs to
 
