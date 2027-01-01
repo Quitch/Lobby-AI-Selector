@@ -1,5 +1,6 @@
 (function () {
   const core = window.lobbyAiSelectorCore;
+  const lastUsed = window.lobbyAiSelectorLastUsed;
 
   const aiOf = (slot) =>
     core.aiOf(slot.aiPersonality(), model.aiPersonalities());
@@ -11,8 +12,7 @@
         text: loc("!LOC:" + core.aiName(ai)),
       })),
     value: () => aiOf(slot),
-    pick: (ai) =>
-      slot.aiPersonality(core.defaultPersonality(ai, model.aiPersonalities())),
+    pick: (ai) => slot.aiPersonality(lastUsed.personalityFor(ai)),
   });
 
   const personalityPicker = (slot) => ({
