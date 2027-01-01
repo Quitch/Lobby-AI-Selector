@@ -38,6 +38,29 @@ the key, because a translation exists only for the whole name. Each language pla
 its own way: `AIP-Panzer` in German, `Anfibio AIP` in Spanish. A name that holds it
 anywhere else, such as the Russian `Взвод Q-Uber`, stays whole.
 
+## What is remembered
+
+The stock `model.previousAIPersonality` already holds the last personality that the host
+used, in `localStorage`, and `model.addAI` gives it to the next AI. The AI follows from the
+personality, so it needs no record of its own. `last_used.js` adds two things.
+
+**The last personality of each AI.** It subscribes to `previousAIPersonality`, so it records
+each choice of the host, whichever code made it, in `lobby_ai_selector_last_used`. A pick of
+an AI selects that personality. An AI with no record gives `Normal` for TITANS, and the
+first in the list for the others.
+
+**Two guards.** The stock lobby writes to `previousAIPersonality` or reads it where the host
+chose nothing:
+
+- `startGame` replaces each random personality with the one it picks, and so remembers that
+  one in place of the random entry. The guard is on `startGame`, not on `assignRandomAI`,
+  because Penchant and Harrow wrap `assignRandomAI` and can write outside our wrapper.
+- `addAI` sends no personality at all when the last one came from a mod that is now off,
+  and the slot then shows Idle. The guard gives the AI the last TITANS personality.
+
+Both put `previousAIPersonality` back afterwards, so the host's choice is still there when
+the mod is on again.
+
 ## The dropdown binding
 
 The stock lobby fills a dropdown with the `options` and `selectPicker` bindings. Both write

@@ -14,6 +14,7 @@
   "scenes": {
     "new_game": [
       "coui://ui/mods/com.pa.quitch.lobby-ai-selector/new_game/ai_core.js",
+      "coui://ui/mods/com.pa.quitch.lobby-ai-selector/new_game/last_used.js",
       "coui://ui/mods/com.pa.quitch.lobby-ai-selector/new_game/ai_selector.js",
       "coui://ui/mods/com.pa.quitch.lobby-ai-selector/new_game/ai_selector.css"
     ]

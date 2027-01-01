@@ -61,9 +61,18 @@
     );
   }
 
-  function defaultPersonality(ai, personalities) {
+  // lastUsed holds the name of the personality used last with each AI.
+  function personalityFor(ai, personalities, lastUsed) {
     const names = personalitiesOf(ai, personalities);
-    return names.includes("Normal") ? "Normal" : names[0];
+    return (
+      [lastUsed?.[ai], "Normal"].find((name) => names.includes(name)) ??
+      names[0]
+    );
+  }
+
+  function remember(lastUsed, name, personalities) {
+    const ai = aiOf(name, personalities);
+    return ai ? { ...lastUsed, [ai]: name } : lastUsed;
   }
 
   // Takes the translated name: each language puts the AI's tag before or after
@@ -76,11 +85,13 @@
   }
 
   const core = {
+    TITANS,
     aiOf,
     aiName,
     listAis,
     personalitiesOf,
-    defaultPersonality,
+    personalityFor,
+    remember,
     personalityLabel,
   };
 

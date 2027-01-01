@@ -101,12 +101,53 @@ describe("personalitiesOf", () => {
   });
 });
 
-describe("defaultPersonality", () => {
-  it("is Normal for TITANS and the first in the list for the others", () => {
-    const first = (ai) => core.defaultPersonality(ai, personalities);
-    assert.equal(first("titans"), "Normal");
-    assert.equal(first("queller"), "qBronze");
-    assert.equal(first("random"), "Random");
+describe("personalityFor", () => {
+  const pick = (ai, lastUsed) =>
+    core.personalityFor(ai, personalities, lastUsed);
+
+  it("is the personality used last with the AI", () => {
+    const lastUsed = { titans: "Easy", queller: "qUberRandom" };
+    assert.equal(pick("titans", lastUsed), "Easy");
+    assert.equal(pick("queller", lastUsed), "qUberRandom");
+  });
+
+  it("is Normal for TITANS and the first in the list for the others at first", () => {
+    for (const lastUsed of [{}, null, undefined, "x"]) {
+      assert.equal(pick("titans", lastUsed), "Normal");
+      assert.equal(pick("queller", lastUsed), "qBronze");
+      assert.equal(pick("random", lastUsed), "Random");
+    }
+  });
+
+  it("passes over a personality that the AI no longer has", () => {
+    assert.equal(pick("queller", { queller: "qGold" }), "qBronze");
+    assert.equal(pick("queller", { queller: "Normal" }), "qBronze");
+  });
+});
+
+describe("remember", () => {
+  const remember = (lastUsed, name) =>
+    core.remember(lastUsed, name, personalities);
+
+  it("keeps one personality for each AI", () => {
+    const first = remember({}, "qUber");
+    const second = remember(first, "Easy");
+    assert.deepEqual(second, { queller: "qUber", titans: "Easy" });
+    assert.deepEqual(remember(second, "qRandom"), {
+      queller: "qRandom",
+      titans: "Easy",
+    });
+    assert.deepEqual(first, { queller: "qUber" });
+  });
+
+  it("ignores a personality that is not in the list", () => {
+    const lastUsed = { titans: "Easy" };
+    assert.equal(remember(lastUsed, "qGold"), lastUsed);
+    assert.equal(remember(lastUsed, undefined), lastUsed);
+  });
+
+  it("starts again when what was stored is not a record", () => {
+    assert.deepEqual(remember(null, "Easy"), { titans: "Easy" });
   });
 });
 
