@@ -14,7 +14,7 @@ own `CLAUDE.md` identifies it. Treat it as read-only reference. Never edit anyth
 
 This mod supports only PA's CEF interface (Chromium 150). It has no fallback for the
 older Coherent interface (Chromium 40), even where a game build still offers it, so the
-ES5 rules in other PA mods and in the install's `CLAUDE.md` do not apply here.
+ES5 rules in other PA mods do not apply here.
 
 - Shipped `ui/**` may use ES2026 and nothing later, which `eslint.config.mjs` enforces. A
   parse error takes out the whole script, not the line.
