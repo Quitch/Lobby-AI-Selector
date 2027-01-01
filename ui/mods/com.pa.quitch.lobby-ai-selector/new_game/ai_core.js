@@ -1,4 +1,4 @@
-var lobbyAiSelectorCore = (function () {
+(function () {
   const TITANS = "titans";
   const RANDOM = "random";
 
@@ -12,8 +12,8 @@ var lobbyAiSelectorCore = (function () {
   const AI_OF_TAG = { PenchantAI: "penchant" };
   const AI_NAMES = { [TITANS]: "TITANS" };
   const PREFIXES = {
-    queller: /^Q[ -]+|[ -]+Q$/,
-    penchant: /^AIP[ -]+|[ -]+AIP$/,
+    queller: /^Q[ -]|[ -]Q$/,
+    penchant: /^AIP[ -]|[ -]AIP$/,
   };
 
   function aiOfPath(path) {
@@ -75,7 +75,7 @@ var lobbyAiSelectorCore = (function () {
     return label.charAt(0).toUpperCase() + label.slice(1);
   }
 
-  return {
+  const core = {
     aiOf,
     aiName,
     listAis,
@@ -83,8 +83,10 @@ var lobbyAiSelectorCore = (function () {
     defaultPersonality,
     personalityLabel,
   };
-})();
 
-if (typeof module !== "undefined") {
-  module.exports = lobbyAiSelectorCore;
-}
+  if (typeof module === "undefined") {
+    window.lobbyAiSelectorCore = core;
+  } else {
+    module.exports = core;
+  }
+})();
