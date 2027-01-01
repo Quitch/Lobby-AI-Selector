@@ -4,7 +4,7 @@
   "display_name": "Lobby AI Selector DEV",
   "description": "Adds an AI dropdown to each AI slot in the lobby, so the personality dropdown lists only that AI's personalities.",
   "author": "Quitch",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "build": "124763",
   "date": "2027-01-01",
   "signature": " ",

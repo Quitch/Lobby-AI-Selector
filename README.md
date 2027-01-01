@@ -7,8 +7,6 @@ Lobby AI Selector is a client mod for Planetary Annihilation: TITANS. The stock 
 - The next AI that you add starts on the AI and personality that you picked last, and each AI remembers its own last personality.
 - Only the host needs the mod.
 
-The mod is in development and has no release yet.
-
 ## Requirements
 
 - Planetary Annihilation: TITANS
