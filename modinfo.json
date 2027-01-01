@@ -8,6 +8,7 @@
   "build": "124763",
   "date": "2027-01-01",
   "signature": " ",
+  "icon": "https://raw.githubusercontent.com/Quitch/Lobby-AI-Selector/develop/images/icon.png",
   "category": ["ui", "lobby", "titans"],
   "titansOnly": true,
   "priority": 100,
