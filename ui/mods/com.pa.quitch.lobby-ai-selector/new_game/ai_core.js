@@ -35,14 +35,38 @@
     return tag ? AI_OF_TAG[tag] : aiOfPath(path || "/pa/ai");
   }
 
+  const isText = (value) => typeof value === "string";
+  const isTextList = (value) => Array.isArray(value) && value.every(isText);
+
+  // Adds the personality of a slot's AI when only another player has it. The
+  // server passes it on unchecked, so a field of the wrong type is left out.
+  function withUnknown(personalities, unknown) {
+    const {
+      name,
+      display_name: label,
+      personality_tags: tags,
+      ai_path: path,
+    } = unknown ?? {};
+    if (!name || !isText(name) || Object.hasOwn(personalities, name)) {
+      return personalities;
+    }
+    return {
+      ...personalities,
+      [name]: {
+        display_name: isText(label) || isTextList(label) ? label : name,
+        personality_tags: isTextList(tags) ? tags : [],
+        ai_path: isText(path) ? path : "",
+      },
+    };
+  }
+
   function aiName(ai) {
-    return (
-      AI_NAMES[ai] ??
-      ai
-        .split(/[_-]+/)
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" ")
-    );
+    return Object.hasOwn(AI_NAMES, ai)
+      ? AI_NAMES[ai]
+      : ai
+          .split(/[_-]+/)
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(" ");
   }
 
   function listAis(personalities) {
@@ -87,6 +111,7 @@
   const core = {
     TITANS,
     aiOf,
+    withUnknown,
     aiName,
     listAis,
     personalitiesOf,

@@ -2,12 +2,16 @@
   const core = window.lobbyAiSelectorCore;
   const lastUsed = window.lobbyAiSelectorLastUsed;
 
+  // Builds up to 124763 have no slot.unknownAIPersonality.
+  const personalitiesFor = (slot) =>
+    core.withUnknown(model.aiPersonalities(), slot.unknownAIPersonality?.());
+
   const aiOf = (slot) =>
-    core.aiOf(slot.aiPersonality(), model.aiPersonalities());
+    core.aiOf(slot.aiPersonality(), personalitiesFor(slot));
 
   const aiPicker = (slot) => ({
     choices: () =>
-      core.listAis(model.aiPersonalities()).map((ai) => ({
+      core.listAis(personalitiesFor(slot)).map((ai) => ({
         value: ai,
         text: loc("!LOC:" + core.aiName(ai)),
       })),
@@ -18,11 +22,12 @@
   const personalityPicker = (slot) => ({
     choices: () => {
       const ai = aiOf(slot);
-      return core.personalitiesOf(ai, model.aiPersonalities()).map((name) => ({
+      const personalities = personalitiesFor(slot);
+      return core.personalitiesOf(ai, personalities).map((name) => ({
         value: name,
         text: core.personalityLabel(
           ai,
-          model.getAIPersonalityDescription(name) || name
+          loc(personalities[name].display_name) || name
         ),
       }));
     },
@@ -54,6 +59,7 @@
         ...offered.map((choice) => new Option(choice.text, choice.value))
       );
       element.value = known ? current : "";
+      element.disabled = !model.canChangeSettings();
       $(element).selectpicker("refresh");
     },
   };
