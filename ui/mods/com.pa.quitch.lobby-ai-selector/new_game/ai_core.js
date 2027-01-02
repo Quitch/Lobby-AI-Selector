@@ -35,6 +35,13 @@
     return tag ? AI_OF_TAG[tag] : aiOfPath(path || "/pa/ai");
   }
 
+  // Adds the personality of a slot's AI when only another player has it.
+  function withUnknown(personalities, unknown) {
+    return unknown?.name && !Object.hasOwn(personalities, unknown.name)
+      ? { ...personalities, [unknown.name]: unknown }
+      : personalities;
+  }
+
   function aiName(ai) {
     return (
       AI_NAMES[ai] ??
@@ -87,6 +94,7 @@
   const core = {
     TITANS,
     aiOf,
+    withUnknown,
     aiName,
     listAis,
     personalitiesOf,

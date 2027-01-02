@@ -59,6 +59,36 @@ describe("aiOf", () => {
   });
 });
 
+describe("withUnknown", () => {
+  const unknown = {
+    name: "aipRush",
+    display_name: "!LOC:AIP Rush",
+    personality_tags: ["PenchantAI"],
+  };
+
+  it("adds a personality that is not in the list, after the others", () => {
+    const all = core.withUnknown(personalities, unknown);
+    assert.equal(core.aiOf("aipRush", all), "penchant");
+    assert.deepEqual(core.personalitiesOf("penchant", all), [
+      "aipTank",
+      "aipRandom",
+      "aipRush",
+    ]);
+    assert.equal(Object.hasOwn(personalities, "aipRush"), false);
+  });
+
+  it("gives an AI that no listed personality has", () => {
+    const all = core.withUnknown({ Normal: {} }, unknown);
+    assert.deepEqual(core.listAis(all), ["titans", "penchant"]);
+  });
+
+  it("keeps the list when there is nothing to add", () => {
+    for (const none of [undefined, {}, { name: "Normal", ai_path: "/pa/x" }]) {
+      assert.equal(core.withUnknown(personalities, none), personalities);
+    }
+  });
+});
+
 describe("aiName", () => {
   it("writes the name as players know it", () => {
     assert.deepEqual(
