@@ -82,17 +82,36 @@ describe("withUnknown", () => {
     assert.deepEqual(core.listAis(all), ["titans", "penchant"]);
   });
 
-  it("takes fields of any type", () => {
-    for (const odd of [5, "PenchantAI", {}, null]) {
+  it("leaves out a field of the wrong type", () => {
+    for (const odd of [5, {}, null, { toString: 1 }, [{ toString: 1 }]]) {
       const all = core.withUnknown(personalities, {
         name: "odd",
+        display_name: odd,
         personality_tags: odd,
         ai_path: odd,
       });
-      assert.equal(typeof core.aiOf("odd", all), "string");
-      assert.doesNotThrow(() => core.listAis(all));
-      assert.equal(typeof core.personalityLabel("queller", odd), "string");
+      assert.equal(all.odd.display_name, "odd");
+      assert.equal(core.aiOf("odd", all), "titans");
+      assert.equal(
+        core.withUnknown(personalities, { ...unknown, name: odd }),
+        personalities
+      );
     }
+  });
+
+  it("keeps a name that is a list of texts", () => {
+    const label = ["!LOC:Normal", "+"];
+    const all = core.withUnknown({}, { ...unknown, display_name: label });
+    assert.equal(all.aipRush.display_name, label);
+  });
+
+  it("lists an AI whose folder is named after an object's own property", () => {
+    const all = core.withUnknown(personalities, {
+      name: "odd",
+      ai_path: "/pa/constructor/x",
+    });
+    assert.equal(core.listAis(all).includes("constructor"), true);
+    assert.equal(core.aiName("constructor"), "Constructor");
   });
 
   it("keeps the list when there is nothing to add", () => {

@@ -31,28 +31,42 @@
       return AI_OF_NAME[name];
     }
     const { ai_path: path, personality_tags: tags } = personalities[name];
-    const tag =
-      Array.isArray(tags) &&
-      Object.keys(AI_OF_TAG).find((known) => tags.includes(known));
+    const tag = Object.keys(AI_OF_TAG).find((known) => tags?.includes(known));
     return tag ? AI_OF_TAG[tag] : aiOfPath(path || "/pa/ai");
   }
 
-  // Adds the personality of a slot's AI when only another player has it. It comes
-  // from that player unchecked, so its fields can hold anything.
+  const isText = (value) => typeof value === "string";
+  const isTextList = (value) => Array.isArray(value) && value.every(isText);
+
+  // Adds the personality of a slot's AI when only another player has it. The
+  // server passes it on unchecked, so a field of the wrong type is left out.
   function withUnknown(personalities, unknown) {
-    return unknown?.name && !Object.hasOwn(personalities, unknown.name)
-      ? { ...personalities, [unknown.name]: unknown }
-      : personalities;
+    const {
+      name,
+      display_name: label,
+      personality_tags: tags,
+      ai_path: path,
+    } = unknown ?? {};
+    if (!name || !isText(name) || Object.hasOwn(personalities, name)) {
+      return personalities;
+    }
+    return {
+      ...personalities,
+      [name]: {
+        display_name: isText(label) || isTextList(label) ? label : name,
+        personality_tags: isTextList(tags) ? tags : [],
+        ai_path: isText(path) ? path : "",
+      },
+    };
   }
 
   function aiName(ai) {
-    return (
-      AI_NAMES[ai] ??
-      ai
-        .split(/[_-]+/)
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" ")
-    );
+    return Object.hasOwn(AI_NAMES, ai)
+      ? AI_NAMES[ai]
+      : ai
+          .split(/[_-]+/)
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(" ");
   }
 
   function listAis(personalities) {
@@ -88,10 +102,9 @@
   // Takes the translated name: each language puts the AI's tag before or after
   // it in its own way. A name with the tag elsewhere stays whole.
   function personalityLabel(ai, translated) {
-    const whole = String(translated);
     const label = Object.hasOwn(PREFIXES, ai)
-      ? whole.replace(PREFIXES[ai], "")
-      : whole;
+      ? translated.replace(PREFIXES[ai], "")
+      : translated;
     return label.charAt(0).toUpperCase() + label.slice(1);
   }
 
