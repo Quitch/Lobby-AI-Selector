@@ -31,11 +31,14 @@
       return AI_OF_NAME[name];
     }
     const { ai_path: path, personality_tags: tags } = personalities[name];
-    const tag = Object.keys(AI_OF_TAG).find((known) => tags?.includes(known));
+    const tag =
+      Array.isArray(tags) &&
+      Object.keys(AI_OF_TAG).find((known) => tags.includes(known));
     return tag ? AI_OF_TAG[tag] : aiOfPath(path || "/pa/ai");
   }
 
-  // Adds the personality of a slot's AI when only another player has it.
+  // Adds the personality of a slot's AI when only another player has it. It comes
+  // from that player unchecked, so its fields can hold anything.
   function withUnknown(personalities, unknown) {
     return unknown?.name && !Object.hasOwn(personalities, unknown.name)
       ? { ...personalities, [unknown.name]: unknown }
@@ -85,9 +88,10 @@
   // Takes the translated name: each language puts the AI's tag before or after
   // it in its own way. A name with the tag elsewhere stays whole.
   function personalityLabel(ai, translated) {
+    const whole = String(translated);
     const label = Object.hasOwn(PREFIXES, ai)
-      ? translated.replace(PREFIXES[ai], "")
-      : translated;
+      ? whole.replace(PREFIXES[ai], "")
+      : whole;
     return label.charAt(0).toUpperCase() + label.slice(1);
   }
 

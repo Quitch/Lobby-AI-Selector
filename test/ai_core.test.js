@@ -82,6 +82,19 @@ describe("withUnknown", () => {
     assert.deepEqual(core.listAis(all), ["titans", "penchant"]);
   });
 
+  it("takes fields of any type", () => {
+    for (const odd of [5, "PenchantAI", {}, null]) {
+      const all = core.withUnknown(personalities, {
+        name: "odd",
+        personality_tags: odd,
+        ai_path: odd,
+      });
+      assert.equal(typeof core.aiOf("odd", all), "string");
+      assert.doesNotThrow(() => core.listAis(all));
+      assert.equal(typeof core.personalityLabel("queller", odd), "string");
+    }
+  });
+
   it("keeps the list when there is nothing to add", () => {
     for (const none of [undefined, {}, { name: "Normal", ai_path: "/pa/x" }]) {
       assert.equal(core.withUnknown(personalities, none), personalities);
