@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v1.0.1 - 2027-01-02
+
+- Works with the lobby changes in the PA build after 124763
+- In that build, other players who have the mod see the AI dropdown too, and only the host can change it
+
 ## v1.0.0 - 2027-01-01
 
 - Initial release: each AI slot in the lobby has an AI dropdown, and the personality dropdown lists only that AI's personalities

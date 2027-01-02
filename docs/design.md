@@ -62,6 +62,11 @@ chose nothing:
 Both put `previousAIPersonality` back afterwards, so the host's choice is still there when
 the mod is on again.
 
+After build 124763 the stock lobby no longer makes either write itself: it keeps the random
+entry, and adds `Normal` where the last personality is gone. The guards stay, because
+Penchant still writes to the slot as the game starts, and because the last TITANS
+personality is closer to what the host chose than `Normal` is.
+
 ## The dropdown binding
 
 The stock lobby fills a dropdown with the `options` and `selectPicker` bindings. Both write
@@ -69,13 +74,19 @@ to the observable while the list changes, and here the list changes on each pick
 Each such write would send the server a personality that nobody picked. `lobbyAiSelect`
 fills the list, sets the value, and writes only on the `change` event of a pick.
 
-After a change of host, a slot can hold a personality that the new host does not have,
-from a client mod of the old host. The dropdowns then show `-` and the personality's key,
-and change nothing until the host picks.
+A slot can hold a personality that this player does not have, such as one from a client mod
+of an earlier host. After build 124763 the slot keeps the whole personality in
+`unknownAIPersonality`, so the dropdowns show its AI and its name. Up to 124763 the slot has
+at most its key, so the dropdowns show `-` for the AI, and the key or `-` for the
+personality. Nothing changes until the host picks.
 
 `loadSceneMods` runs before the lobby calls `ko.applyBindings`, so `ai_selector.js` changes
-the slot's template in place. It changes only the host's dropdown. Other players see the
-stock one, which cannot be changed and holds a single value.
+the slot's template in place. Up to build 124763 the other players have a dropdown of their
+own, with the class `disabled`. It cannot be changed and holds a single value, and the mod
+leaves it alone. Later builds have one dropdown for everyone, so the other players see the
+mod's dropdowns too. `lobbyAiSelect` disables them for a player who is not the host. A
+separate `enable` binding would not do, because the picker shows the change only after a
+refresh.
 
 ## Room in the row
 
